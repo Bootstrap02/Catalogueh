@@ -1,13 +1,13 @@
-// One turn for ONE league: pick the top two of the table, "place" (console only), wait for the results, update the pots.
+// One turn for ONE league: pick the leading team of the table, "place" (console only), wait for the results, update the pots.
 // The two leagues run side by side, each with its own pots; they share the one balance.
 const { fresh, stakes, settle, resultOf } = require('./engine');
 const N = (x) => `N${Math.round(x).toLocaleString('en-NG')}`;
-const LANES = ['1ST', '2ND'];
+const LANES = ['1ST'];                                       // only the team that leads the table
 const lanesOf = (state, league) => (state.lanes[league.key] ||= {});
 const laneOf = (state, league, name) => (lanesOf(state, league)[name] ||= { pots: fresh(), net: 0, played: 0 });
 const id = (m) => `${m.home}-${m.away}`;
 
-// weeks 1 and 2: the default teams. Later: the top two of a table that is up to date (the table can lag up to ~30 seconds).
+// weeks 1 and 2: the default teams. Later: the leader of a table that is up to date (the table can lag up to ~30 seconds).
 async function pickTeams(site, league, round, log, sleep, deadline) {
   if (round.week <= 2) {
     const seen = new Set(round.matches.flatMap((m) => [m.home, m.away]));
@@ -19,8 +19,8 @@ async function pickTeams(site, league, round, log, sleep, deadline) {
     return out;
   }
   for (let attempt = 1; Date.now() < deadline; attempt++) {
-    const rows = (await site.table()).filter((r) => r.rank <= 2);
-    if (rows.length === 2 && rows.every((r) => r.played === round.week - 1)) return Object.fromEntries(rows.map((r) => [LANES[r.rank - 1], r.team]));
+    const rows = (await site.table()).filter((r) => r.rank <= LANES.length);
+    if (rows.length === LANES.length && rows.every((r) => r.played === round.week - 1)) return Object.fromEntries(rows.map((r) => [LANES[r.rank - 1], r.team]));
     log(`  table is not current yet (${rows[0] ? `played ${rows[0].played}, need ${round.week - 1}` : 'not readable'}), trying again`);
     await sleep(4000);
     await site.open(league);

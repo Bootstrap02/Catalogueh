@@ -1,4 +1,4 @@
-# catalog-gcl (Champions League only, top two)
+# catalog-gcl (Champions League only, leader only)
 Same strategy as Catalog F. It prints the bets it WOULD place; it has no bet-placing code.
 
 ## Run it
@@ -12,6 +12,6 @@ Same strategy as Catalog F. It prints the bets it WOULD place; it has no bet-pla
 
 ## Notes
 - It only ever opens Champions League. It keeps its own Chrome in `~/.catalog-gcl`, so it can run beside GBUD.
-- Top two of the table, own pot each, one ₦10,000 balance (shown in bright green). Below 3.00 Win & GG: that team is skipped.
-- Weeks 1 and 2 use the default teams: PSG / Arsenal. Team codes are in `src/leagues.js`.
+- Only the team that leads the table, own pot, one ₦10,000 balance (shown in bright green). Below 3.00 Win & GG: that team is skipped.
+- Weeks 1 and 2 use the default team: PSG. Team codes are in `src/leagues.js`.
 - Files: `run.js` start here; `src/engine.js` stake formulas; `src/turn.js` the rules; `src/site.js` + `src/page/` read the site; `data/` log, state, screenshots.

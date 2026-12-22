@@ -34,7 +34,7 @@ const fake = (home, away, table) => ({
 });
 const newState = () => ({ start: 10000, balance: 10000, lowest: 10000, lanes: {}, pending: {}, rounds: {}, readSeconds: {} });
 
-test('a full turn: 1st is bet, 2nd (Win&GG 2.8) is skipped, result settles the pot', async () => {
+test('a full turn: 1st is bet and the result settles the pot', async () => {
   const state = newState();
   const table = [{ rank: 1, team: 'ARS', played: 11 }, { rank: 2, team: 'BRE', played: 11 }];
   await place(fake('BRE', 'ARS', table), state, league, tools());
@@ -47,10 +47,10 @@ test('a full turn: 1st is bet, 2nd (Win&GG 2.8) is skipped, result settles the p
 test('a late table is waited for; defaults are used in weeks 1 and 2', async () => {
   let calls = 0;
   const site = { open: async () => {}, table: async () => (++calls < 3 ? [{ rank: 1, team: 'X', played: 10 }] : [{ rank: 1, team: 'ARS', played: 11 }, { rank: 2, team: 'PSG', played: 11 }]) };
-  assert.deepStrictEqual(await pickTeams(site, league, { week: 12, matches: [] }, () => {}, async () => {}, Date.now() + 60000), { '1ST': 'ARS', '2ND': 'PSG' });
+  assert.deepStrictEqual(await pickTeams(site, league, { week: 12, matches: [] }, () => {}, async () => {}, Date.now() + 60000), { '1ST': 'ARS' });
   assert.strictEqual(calls, 3);
   const codes = Object.values(league.defaults).flat();
-  const w1 = { week: 1, matches: [{ home: codes[0], away: 'ZZZ' }, { home: league.defaults['2ND'][0], away: 'YYY' }] };
+  const w1 = { week: 1, matches: [{ home: codes[0], away: 'ZZZ' }] };
   const got = await pickTeams(null, league, w1, () => {}, async () => {}, 0);
-  assert.deepStrictEqual(got, { '1ST': league.defaults['1ST'][0], '2ND': league.defaults['2ND'][0] });
+  assert.deepStrictEqual(got, { '1ST': league.defaults['1ST'][0] });
 });

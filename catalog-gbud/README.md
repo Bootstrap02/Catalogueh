@@ -1,4 +1,4 @@
-# catalog-gbud (Bundesliga only, top two)
+# catalog-gbud (Bundesliga only, leader only)
 Same strategy as Catalog F. It prints the bets it WOULD place; it has no bet-placing code.
 
 ## Run it
@@ -12,6 +12,6 @@ Same strategy as Catalog F. It prints the bets it WOULD place; it has no bet-pla
 
 ## Notes
 - It only ever opens Bundesliga. It keeps its own Chrome in `~/.catalog-gbud`, so it can run beside GCL.
-- Top two of the table, own pot each, one ₦10,000 balance (shown in bright green). Below 3.00 Win & GG: that team is skipped.
-- Weeks 1 and 2 use the default teams: Bayern (BMU) / Dortmund (BVB). Team codes are in `src/leagues.js`.
+- Only the team that leads the table, own pot, one ₦10,000 balance (shown in bright green). Below 3.00 Win & GG: that team is skipped.
+- Weeks 1 and 2 use the default team: Bayern (BMU). Team codes are in `src/leagues.js`.
 - Files: `run.js` start here; `src/engine.js` stake formulas; `src/turn.js` the rules; `src/site.js` + `src/page/` read the site; `data/` log, state, screenshots.

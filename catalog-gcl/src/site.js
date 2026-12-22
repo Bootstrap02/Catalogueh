@@ -6,8 +6,8 @@ const { createResultsWindow } = require('./page/resultsWindow');
 const timer = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
 const key = (label) => label.toUpperCase().replace(/[\s.]/g, '');
 
-// "01 ARS 35 22 6 7 67 30 37 72 02 BOU ..." -> [{ rank: 1, team: 'ARS', played: 35 }, ...] for the first two rows
-function parseTable(text, rows = 2) {
+// "01 ARS 35 22 6 7 67 30 37 72 02 BOU ..." -> [{ rank: 1, team: 'ARS', played: 35 }, ...] for the first rows
+function parseTable(text, rows = 1) {
   const flat = String(text).replace(/\s+/g, ' ');
   const out = [];
   for (let rank = 1; rank <= rows; rank++) {

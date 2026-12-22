@@ -5,5 +5,5 @@ const make = (o) => ({ teams: anyTeam, perRound: 9, weeks: 40, window: 10, round
 module.exports = [
   make({ key: 'champions', tag: 'CL ', name: 'Champions League (Kings Champions)', tabIndex: 2,
     titleRegex: /Kings\s+Champions/i, tabLabel: /^KINGS\s+CHAMPIONS$/i,
-    defaults: { '1ST': ['PSG'], '2ND': ['ARS'] }, firstResult: 40, poll: 8 }),
+    defaults: { '1ST': ['PSG'] }, firstResult: 40, poll: 8 }),
 ];

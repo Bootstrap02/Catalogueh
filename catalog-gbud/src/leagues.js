@@ -5,5 +5,5 @@ const make = (o) => ({ teams: anyTeam, perRound: 9, weeks: 40, window: 10, round
 module.exports = [
   make({ key: 'bundesliga', tag: 'BUN', name: 'Bundesliga (Kings Bundliga)', tabIndex: 4,
     titleRegex: /Kings\s+Bund\w*/i, tabLabel: /^KINGS\s+BUND\w*$/i,
-    defaults: { '1ST': ['BMU', 'BAY', 'FCB'], '2ND': ['BVB', 'DOR'] }, firstResult: 30, poll: 6 }),
+    defaults: { '1ST': ['BMU', 'BAY', 'FCB'] }, firstResult: 30, poll: 6 }),
 ];
