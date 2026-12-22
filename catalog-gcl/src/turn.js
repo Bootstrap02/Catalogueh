@@ -106,15 +106,16 @@ async function place(site, state, league, { log, save, sleep, busy, yieldTo }) {
 
 async function collect(site, state, league, { log, save, sleep, busy, yieldTo }) {
   const { week, kickoff, bets } = state.pending[league.key];
-  await sleep(kickoff + 20000 - Date.now());
+  const seen = site.watch ? await site.watch(bets, kickoff) : null;   // no clicking
+  if (!seen) await sleep(kickoff + 20000 - Date.now());
   const giveUp = Date.now() + 240000;
   for (let attempt = 1; attempt === 1 || (Date.now() < giveUp && attempt < 80); attempt++) {
     await yieldTo(Date.now() + 6000);
     busy(true);
     let card;
     try {
-      if (attempt % 5 === 1) await site.open(league);
-      card = (await site.cards(league, week)).find((c) => c.week === week);
+      if (attempt % 5 === 1 && !seen) await site.open(league);
+      card = seen || (await site.cards(league, week)).find((c) => c.week === week);
     } finally { busy(false); }
     const rows = bets.map((b) => card?.rows.find((r) => r.home === b.home && r.away === b.away));
     if (rows.every(Boolean)) {

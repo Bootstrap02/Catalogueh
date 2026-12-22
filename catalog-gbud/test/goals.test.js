@@ -7,11 +7,13 @@ test('lowest Over 2.5 under 1.60 means no bet', () => {
   assert.strictEqual(g.pickLowest({ 'C-D': 1.9, 'E-F': 1.6 }), 'E-F');
   assert.strictEqual(g.pickLowest({ 'A-B': 1.45 }), null);
 });
-test('Over/Under text, both layouts; a misread is refused', () => {
-  const want = { o15: 1.22, o25: 1.75, o35: 2.9, o45: 5.5 };
-  assert.deepStrictEqual(g.parseOverUnder('Over 1.5 1.22 Under 1.5 3.80 Over 2.5 1.75 Under 2.5 1.95 Over 3.5 2.90 x Over 4.5 5.50'), want);
-  assert.deepStrictEqual(g.parseOverUnder('Over Under\n1.5 1.22 3.80\n2.5 1.75 1.95\n3.5 2.90 1.35\n4.5 5.50 1.10'), want);
-  assert.strictEqual(g.parseOverUnder('Over 1.5 3.00 Over 2.5 1.75 Over 3.5 2.90 Over 4.5 5.50'), null);
+test('live screen: scores and full time', () => {
+  const { parseLive } = require('../src/page/live');
+  const screen = (t) => `Week 24 Week 25\n${t}\nBMU\n4 - 1\nELV\nAll Fixtures this round\nBVB\n5 - 1\nRBL\n'56, '34\nBMU\n4 - 1\nELV`;
+  const bets = [{ home: 'BMU', away: 'ELV' }];
+  assert.strictEqual(parseLive(screen("78'"), bets).fullTime, false);
+  assert.deepStrictEqual(parseLive(screen('FT'), bets), { rows: [{ home: 'BMU', away: 'ELV', ft: [4, 1] }], fullTime: true });
+  assert.strictEqual(parseLive('Week 25 KOE - BMU', bets), null);
 });
 test('a lost week is carried, 5 goals clears every pot', () => {
   const odds = { o15: 1.22, o25: 1.75, o35: 2.9, o45: 5.5 };

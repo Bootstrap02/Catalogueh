@@ -3,7 +3,7 @@ const reader = require('./page/laLigaReader');
 const { createMarketReader } = require('./page/marketReader');
 const { createResultsWindow } = require('./page/resultsWindow');
 
-const { parseOverUnder } = require('./goals');
+const { watchRound } = require('./page/live');
 const timer = (t) => { const m = /(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
 const key = (label) => label.toUpperCase().replace(/[\s.]/g, '');
 
@@ -54,14 +54,26 @@ function createSite({ page, url, log }) {
     throw new Error(`the page would not switch to ${league.name}`);
   }
 
-  // Over 2.5 odd of every fixture, from the "O/U 2.5" chip on the Popular view (one click).
-  async function over25(round) {
-    const chip = page.getByText(/^\s*O\/U\s*2\.5\s*$/i).first();
-    await chip.click({ timeout: 4000 });
-    let rows = [];
-    for (let i = 0; i < 20; i++) {
+  const chip = (line) => page.getByText(new RegExp(`^\\s*O\\/U\\s*${line.replace('.', '\\.')}\\s*$`, 'i')).first();
+  let lastRead = '';
+
+  // More Markets > Over/Under. The "O/U 1.5" button only exists inside that category.
+  async function openOverUnder() {
+    lastRead = '';
+    if (await chip('1.5').isVisible().catch(() => false)) return;
+    const toggle = page.getByText(/^\s*(More|Close)\s+Markets\s*$/i).first();
+    if (/more/i.test(await toggle.innerText({ timeout: 5000 }))) await toggle.click({ timeout: 4000 });
+    await page.getByText(/^\s*Over\/Under\s*$/i).first().click({ timeout: 4000 });
+    await chip('1.5').waitFor({ timeout: 6000 });
+  }
+
+  // The "Ov." odd of every fixture for one line ('1.5', '2.5', '3.5' or '4.5')
+  async function overLine(round, line) {
+    await chip(line).click({ timeout: 4000 });
+    let previous = '';
+    for (let i = 0; i < 40; i++) {
       await page.waitForTimeout(200);
-      rows = await page.evaluate((name) => {
+      const rows = await page.evaluate((name) => {
         const text = (e) => (e?.textContent || '').trim().toUpperCase();
         const box = [...document.querySelectorAll('[data-testid="league-round"]')].find((r) => text(r.querySelector('[data-testid="round-name"]')) === name);
         return [...(box?.querySelectorAll('[data-testid="match"]') || [])].map((m) => ({
@@ -69,31 +81,18 @@ function createSite({ page, url, log }) {
           odds: [...m.querySelectorAll('[data-testid="match-odd-value"]')].map(text),
         }));
       }, round.name.toUpperCase());
-      if (rows.length && rows.every((r) => r.odds.length === 2 && reader.parseOdd(r.odds[0]))) {
+      const now = JSON.stringify(rows);
+      // wait for loaded odds that are not still the previous button's, and have stopped changing
+      if (rows.length && rows.every((r) => r.odds.length === 2 && reader.parseOdd(r.odds[0])) && now !== lastRead && now === previous) {
+        lastRead = now;
         return Object.fromEntries(rows.map((r) => [r.id, reader.parseOdd(r.odds[0])]));
       }
+      previous = now;
     }
-    throw new Error('the O/U 2.5 odds did not show');
+    throw new Error(`the O/U ${line} odds did not show`);
   }
 
-  // Over 1.5 / 2.5 / 3.5 / 4.5 of one fixture, from More Markets > Over/Under
-  async function overLines(round, match) {
-    await market.openMarketCategory('Over/Under', { roundName: round.name, ...match }, { market: 'Over/Under' });
-    await reader.readFixtureGrid(page, round.name, match.home, match.away, { expectedLabels: [] });
-    let text = '';
-    for (let i = 0; i < 20; i++) {
-      await page.waitForTimeout(200);
-      text = await page.evaluate(({ name, home, away }) => {
-        const t = (e) => (e?.textContent || '').trim().toUpperCase();
-        const row = [...document.querySelectorAll('[data-testid="match"]')].find((m) => t(m.querySelector('[data-testid="teams-home-name"]')) === home
-          && t(m.querySelector('[data-testid="teams-away-name"]')) === away && t(m.closest('[data-testid="league-round"]')?.querySelector('[data-testid="round-name"]')) === name);
-        return row ? row.innerText : '';
-      }, { name: round.name.toUpperCase(), home: match.home, away: match.away });
-      const odds = parseOverUnder(text);
-      if (odds) return odds;
-    }
-    throw new Error(`Over/Under odds not understood for ${match.home}-${match.away}. Page text: ${text.replace(/\s+/g, ' ').slice(0, 300)}`);
-  }
+  const watch = (bets, kickoff) => watchRound(page, bets, kickoff, log);
 
   async function upcoming(league) {
     await open(league);
@@ -112,10 +111,13 @@ function createSite({ page, url, log }) {
 
   async function table() {
     await page.locator('[data-testid="standings-button"]').first().click();
-    await page.waitForTimeout(1500);
-    await page.getByText(/^Standings$/i).first().click().catch(() => {});
-    await page.waitForTimeout(1500);
-    const found = parseTable(await page.evaluate(() => document.body.innerText));
+    await page.waitForTimeout(500);
+    await page.getByText(/^Standings$/i).first().click({ timeout: 3000 }).catch(() => {});
+    let found = [];
+    for (let i = 0; i < 24 && !found.length; i++) {
+      await page.waitForTimeout(250);
+      found = parseTable(await page.evaluate(() => document.body.innerText));
+    }
     await results.closeWindow().catch(() => {});
     return found;
   }
@@ -146,6 +148,6 @@ function createSite({ page, url, log }) {
   }
 
   const cards = async (league, week) => (await results.readCards(league, week)).cards.filter((c) => c.complete);
-  return { open, upcoming, table, winOdds, marketOdds, over25, overLines, cards };
+  return { open, upcoming, table, winOdds, marketOdds, openOverUnder, overLine, watch, cards };
 }
 module.exports = { createSite, parseTable };

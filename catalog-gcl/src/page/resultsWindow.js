@@ -10,7 +10,7 @@ const ROOT = 'data-observer-root';
 const TAB = 'data-observer-tab';
 const SCROLLER = 'data-observer-scroll';
 
-function createResultsWindow({ page, log = () => {}, listUrl, settleMs = 700, evidence = async () => {}, screenshot = async () => {} }) {
+function createResultsWindow({ page, log = () => {}, listUrl, settleMs = 250, evidence = async () => {}, screenshot = async () => {} }) {
   const wait = (ms) => page.waitForTimeout(ms);
   const snap = async (name) => { try { await screenshot(name); } catch (error) { /* evidence only */ } };
 
@@ -259,12 +259,12 @@ function createResultsWindow({ page, log = () => {}, listUrl, settleMs = 700, ev
   // Selects the league, opens the Results window, and collects the round cards (newest first, at most 10).
   // Only cards whose teams belong to THIS league are kept: right after switching league the window can still show the
   // previous league's rounds for a moment, and those must never reach the record book.
-  async function readCards(league) {
+  async function readCards(league, week) {
     let lastProblem = 'wrong-window';
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       const tab = await clickLeagueTab(league);
       if (!tab.clicked) { await snap(`${league.key}-no-tab`); throw new Error(`could not select ${league.name}: ${tab.how}`); }
-      await wait(settleMs + 900);
+      await wait(settleMs + 250);
       const firstText = await openResults();
       if (LOAD_ERROR.test(flat(firstText)) && !HAS_CARD.test(flat(firstText))) {
         lastProblem = 'load-error';
@@ -299,6 +299,8 @@ function createResultsWindow({ page, log = () => {}, listUrl, settleMs = 700, ev
           if (!old || (!old.complete && card.complete)) found.set(id, card);
         }
         if ([...found.values()].filter((card) => card.complete).length >= (league.window || 10)) break;   // the window keeps the last 10 rounds
+        // waiting for one result: stop as soon as it is read, or if it is not listed yet (newest rounds are on top)
+        if (week && found.size && ![...found.values()].some((card) => card.week === week && !card.complete)) break;
         const moved = await scrollStep();
         if (!moved.moved) break;
         await wait(350);
