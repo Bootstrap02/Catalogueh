@@ -1,3 +1,3 @@
 { "name": "catalog-gbud", "version": "1.0.0", "private": true, "engines": { "node": ">=18" },
-  "scripts": { "start": "node run.js", "test": "node --test test/all.test.js" },
+  "scripts": { "start": "node run.js", "test": "node --test test/all.test.js test/goals.test.js" },
   "dependencies": { "playwright": "^1.49.0" } }
