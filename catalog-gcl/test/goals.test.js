@@ -2,9 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const g = require('../src/goals');
 const { settle, fresh } = require('../src/engine');
-test('lowest Over 2.5 under 1.60 means no bet', () => {
-  assert.strictEqual(g.pickLowest({ 'A-B': 1.45, 'C-D': 1.9, 'E-F': 1.6 }), null);
-  assert.strictEqual(g.pickLowest({ 'C-D': 1.9, 'E-F': 1.6 }), 'E-F');
+test('lowest Over 2.5 under 1.50 means no bet', () => {
+  assert.strictEqual(g.pickLowest({ 'A-B': 1.45, 'C-D': 1.9, 'E-F': 1.55 }), null);
+  assert.strictEqual(g.pickLowest({ 'C-D': 1.9, 'E-F': 1.55 }), 'E-F');
   assert.strictEqual(g.pickLowest({ 'A-B': 1.45 }), null);
 });
 test('live screen: scores and full time', () => {

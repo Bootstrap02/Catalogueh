@@ -1,8 +1,8 @@
 // Over-goals sequence: Over 1.5 -> 2.5 -> 3.5 -> 4.5 (total goals). No league table needed. Simulation only.
 const { stakes } = require('./engine');
-const MIN_OVER25 = 1.6;
-// true: matches under 1.60 are passed over and the lowest of the rest is played.
-// false: if the lowest match of all is under 1.60, nothing is placed that week.
+const MIN_OVER25 = 1.5;
+// true: matches under 1.50 are passed over and the lowest of the rest is played.
+// false: if the lowest match of all is under 1.50, nothing is placed that week.
 const TAKE_NEXT = false;
 
 // over25: { 'BMU-HSV': 1.72, ... } -> the match id to play, or null
